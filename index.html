@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AirBalance iOS — Interactive Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* AirBalance Brand */
+  --air-blue: #2E7BC0;
+  --air-blue-soft: #5a9fde;
+  --air-blue-deep: #1f5a94;
+  --air-blue-ghost: rgba(46, 123, 192, 0.08);
+  --deep-slate: #0F1F2E;
+  --slate-700: #2a3d52;
+  --slate-500: #4a5e76;
+  --slate-400: #6b7f97;
+  --solar-amber: #F28E28;
+  --solar-amber-soft: #ffa95c;
+  --solar-amber-ghost: rgba(242, 142, 40, 0.1);
+  --mist-gray: #D9DDE2;
+  --soft-sand: #E7E1D6;
+  --cloud-white: #FAFBFC;
+
+  /* iOS semantic */
+  --ios-bg: #F2F4F7;
+  --ios-card: #FFFFFF;
+  --ios-separator: rgba(60, 60, 67, 0.12);
+  --ios-label: #000000;
+  --ios-secondary: #3c3c4399;
+  --ios-tertiary: #3c3c4366;
+  --ios-green: #34C759;
+  --ios-red: #FF3B30;
+
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  background: #e8ebef;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(46, 123, 192, 0.08) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(242, 142, 40, 0.06) 0%, transparent 50%);
+  color: var(--deep-slate);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.012em;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ========== LAYOUT ========== */
+.stage {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 60px;
+  padding: 60px 80px;
+  align-items: center;
+  max-width: 1680px;
+  margin: 0 auto;
+}
+
+/* ============ LEFT PANEL: META ============ */
+.meta-panel {
+  max-width: 440px;
+  justify-self: end;
+}
+
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 48px;
+}
+.brand-mark {
+  width: 48px; height: 48px;
+  display: flex; align-items: center; justify-content: center;
+}
+.brand-name {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--deep-slate);
+  line-height: 1;
+}
+.brand-sub {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  color: var(--slate-400);
+  text-transform: uppercase;
+  margin-top: 3px;
+}
+
+.meta-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--air-blue);
+  text-transform: uppercase;
+  margin-bottom: 24px;
+}
+.meta-eyebrow::before {
+  content: '';
+  width: 24px; height: 1px;
+  background: var(--air-blue);
+}
+.meta-title {
+  font-size: 44px;
+  font-weight: 700;
+  letter-spacing: -0.028em;
+  line-height: 1.05;
+  color: var(--deep-slate);
+  margin-bottom: 20px;
+}
+.meta-title .accent { color: var(--air-blue); }
+.meta-title .light { font-weight: 300; color: var(--slate-500); }
+
+.meta-lead {
+  font-size: 16px;
+  color: var(--slate-500);
+  line-height: 1.6;
+  margin-bottom: 40px;
+}
+
+.meta-feats {
+  list-style: none;
+  border-top: 1px solid rgba(15, 31, 46, 0.1);
+}
+.meta-feats li {
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(15, 31, 46, 0.08);
+  display: grid;
+  grid-template-columns: 42px 1fr;
+  gap: 14px;
+  cursor: pointer;
+  transition: opacity 0.25s var(--ease-ios);
+}
+.meta-feats li.active { opacity: 1; }
+.meta-feats li:not(.active) { opacity: 0.45; }
+.meta-feats li:hover { opacity: 0.9; }
+.meta-feats li .micon {
+  width: 36px; height: 36px;
+  background: var(--air-blue-ghost);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--air-blue);
+  transition: all 0.3s var(--ease-ios);
+}
+.meta-feats li.active .micon { background: var(--air-blue); color: white; transform: scale(1.05); }
+.meta-feats li .mtitle { font-size: 15px; font-weight: 600; color: var(--deep-slate); margin-bottom: 2px; }
+.meta-feats li .mdesc { font-size: 12.5px; color: var(--slate-400); line-height: 1.4; }
+
+/* ============ CENTER: IPHONE ============ */
+.phone-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.phone-frame {
+  width: 392px;
+  height: 820px;
+  background: linear-gradient(145deg, #1a1f2a, #0a0d14);
+  border-radius: 58px;
+  padding: 12px;
+  box-shadow:
+    0 0 0 2px #2a2f38,
+    0 0 0 4px #12151b,
+    0 40px 80px -20px rgba(15, 31, 46, 0.4),
+    0 25px 50px -15px rgba(15, 31, 46, 0.25),
+    inset 0 1px 2px rgba(255, 255, 255, 0.12);
+  position: relative;
+}
+.phone-frame::before {
+  /* side buttons */
+  content: '';
+  position: absolute;
+  left: -3px; top: 180px;
+  width: 3px; height: 56px;
+  background: #2a2f38;
+  border-radius: 2px 0 0 2px;
+  box-shadow: 0 80px 0 #2a2f38, 0 130px 0 #2a2f38;
+}
+.phone-frame::after {
+  content: '';
+  position: absolute;
+  right: -3px; top: 200px;
+  width: 3px; height: 86px;
+  background: #2a2f38;
+  border-radius: 0 2px 2px 0;
+}
+
+.phone-screen {
+  width: 100%;
+  height: 100%;
+  background: var(--ios-bg);
+  border-radius: 46px;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Dynamic Island */
+.dyn-island {
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 120px;
+  height: 36px;
+  background: #000;
+  border-radius: 20px;
+  z-index: 1000;
+  transition: all 0.4s var(--ease-spring);
+}
+
+/* iOS Status Bar */
+.status-bar {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 28px 0 32px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ios-label);
+  z-index: 100;
+  letter-spacing: -0.02em;
+  pointer-events: none;
+}
+.status-icons { display: flex; gap: 5px; align-items: center; }
+.status-icons svg { width: 18px; height: 12px; }
+
+/* ============ SCREENS ============ */
+.screens-wrap {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+}
+
+.screen {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  padding: 60px 0 96px 0;
+  overflow-y: auto;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(20px);
+  transition: opacity 0.35s var(--ease-ios), transform 0.35s var(--ease-ios);
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.screen::-webkit-scrollbar { display: none; }
+.screen.active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0);
+}
+
+/* ========== SCREEN 1: HOME ========== */
+.nav-title-large {
+  padding: 12px 20px 16px;
+}
+.nav-title-large .greet {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ios-secondary);
+  margin-bottom: 2px;
+}
+.nav-title-large h1 {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--ios-label);
+  line-height: 1.1;
+}
+.nav-title-large .date {
+  font-size: 12px;
+  color: var(--ios-secondary);
+  font-weight: 500;
+  margin-top: 4px;
+  letter-spacing: 0.01em;
+}
+
+.aq-hero {
+  margin: 8px 16px 16px;
+  padding: 24px 20px 22px;
+  background: linear-gradient(160deg, #2E7BC0 0%, #1f5a94 100%);
+  border-radius: 22px;
+  color: white;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 12px 28px -10px rgba(46, 123, 192, 0.5);
+}
+.aq-hero::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 180px; height: 180px;
+  background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, transparent 70%);
+  border-radius: 50%;
+}
+.aq-hero::after {
+  content: '';
+  position: absolute;
+  bottom: -30px; left: -20px;
+  width: 140px; height: 140px;
+  background: radial-gradient(circle, rgba(242, 142, 40, 0.2) 0%, transparent 70%);
+  border-radius: 50%;
+}
+
+.aq-hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 18px;
+  position: relative;
+  z-index: 2;
+}
+.aq-label { font-size: 10.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.75; margin-bottom: 4px; }
+.aq-status { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+.aq-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+.aq-badge .dot {
+  width: 6px; height: 6px; background: #34C759;
+  border-radius: 50%;
+  animation: breathe-live 2s var(--ease-ios) infinite;
+}
+@keyframes breathe-live { 0%,100%{opacity:1;} 50%{opacity:0.5;} }
+
+.aq-value-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 4px;
+  position: relative;
+  z-index: 2;
+}
+.aq-value { font-size: 60px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.aq-unit { font-size: 14px; font-weight: 500; opacity: 0.75; }
+
+.aq-sub { font-size: 12.5px; opacity: 0.82; position: relative; z-index: 2; margin-bottom: 16px; font-weight: 400; }
+
+.aq-meter-bar {
+  height: 4px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 2px;
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+}
+.aq-meter-fill {
+  width: 22%;
+  height: 100%;
+  background: #34C759;
+  border-radius: 2px;
+  box-shadow: 0 0 8px rgba(52, 199, 89, 0.5);
+  animation: pulseFill 3s var(--ease-ios) infinite;
+}
+@keyframes pulseFill { 0%,100%{width:22%;} 50%{width:24%;} }
+.aq-meter-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  opacity: 0.6;
+  margin-top: 6px;
+  position: relative;
+  z-index: 2;
+  text-transform: uppercase;
+}
+
+/* Quick stats grid */
+.vital-grid {
+  padding: 0 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.vital {
+  background: var(--ios-card);
+  padding: 16px;
+  border-radius: 16px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s var(--ease-ios);
+}
+.vital:active { transform: scale(0.98); }
+.vital-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.vital-icon {
+  width: 30px; height: 30px;
+  background: var(--air-blue-ghost);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--air-blue);
+}
+.vital.warm .vital-icon { background: var(--solar-amber-ghost); color: var(--solar-amber); }
+.vital-trend { font-size: 11px; font-weight: 600; color: var(--ios-green); }
+.vital-trend.down { color: var(--air-blue); }
+.vital-label { font-size: 11px; font-weight: 500; color: var(--ios-secondary); margin-bottom: 3px; letter-spacing: 0.01em; }
+.vital-value { font-size: 24px; font-weight: 700; color: var(--ios-label); letter-spacing: -0.022em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.vital-value .u { font-size: 11px; font-weight: 500; color: var(--ios-secondary); margin-left: 3px; }
+.vital-bar {
+  height: 3px;
+  background: var(--ios-separator);
+  border-radius: 2px;
+  margin-top: 10px;
+  overflow: hidden;
+}
+.vital-bar-fill {
+  height: 100%;
+  background: var(--air-blue);
+  border-radius: 2px;
+  width: 65%;
+}
+.vital.warm .vital-bar-fill { background: var(--solar-amber); }
+
+/* Section headers iOS style */
+.section-hdr {
+  padding: 20px 20px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.section-hdr h2 {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ios-label);
+}
+.section-hdr a {
+  font-size: 14px;
+  color: var(--air-blue);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+/* Current mode card */
+.mode-card {
+  margin: 0 16px 16px;
+  background: var(--ios-card);
+  border-radius: 18px;
+  padding: 18px 18px 16px;
+  position: relative;
+  overflow: hidden;
+}
+.mode-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, var(--air-blue), var(--solar-amber));
+}
+.mode-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+.mode-name-wrap { padding-left: 4px; }
+.mode-label { font-size: 10.5px; font-weight: 600; letter-spacing: 0.14em; color: var(--ios-secondary); text-transform: uppercase; margin-bottom: 3px; }
+.mode-name { font-size: 19px; font-weight: 700; color: var(--ios-label); letter-spacing: -0.02em; margin-bottom: 2px; }
+.mode-desc { font-size: 12.5px; color: var(--ios-secondary); line-height: 1.4; }
+.mode-toggle {
+  width: 44px; height: 26px;
+  background: var(--air-blue);
+  border-radius: 999px;
+  position: relative;
+  cursor: pointer;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.1);
+}
+.mode-toggle::after {
+  content: '';
+  position: absolute;
+  top: 2px; right: 2px;
+  width: 22px; height: 22px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  transition: all 0.25s var(--ease-ios);
+}
+
+.mode-active-devices {
+  display: flex;
+  gap: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--ios-separator);
+}
+.mode-dev-chip {
+  padding: 5px 10px;
+  background: var(--air-blue-ghost);
+  color: var(--air-blue);
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.mode-dev-chip .pulse-dot {
+  width: 5px; height: 5px;
+  background: var(--air-blue);
+  border-radius: 50%;
+  animation: breathe-live 1.5s infinite;
+}
+
+/* Recommendation */
+.recommend {
+  margin: 0 16px 16px;
+  padding: 14px 16px;
+  background: linear-gradient(135deg, rgba(242, 142, 40, 0.08), rgba(242, 142, 40, 0.02));
+  border: 1px solid rgba(242, 142, 40, 0.2);
+  border-radius: 14px;
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  gap: 12px;
+  align-items: center;
+}
+.recommend-icon {
+  width: 32px; height: 32px;
+  background: var(--solar-amber);
+  color: white;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+}
+.recommend-text { font-size: 12.5px; line-height: 1.45; color: var(--deep-slate); }
+.recommend-text strong { display: block; font-weight: 600; margin-bottom: 1px; font-size: 13px; }
+.recommend-btn {
+  padding: 6px 12px;
+  background: var(--solar-amber);
+  color: white;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+}
+
+/* ========== SCREEN 2: MODE CONTROL ========== */
+.mode-hero {
+  margin: 8px 16px 16px;
+  padding: 20px;
+  background: var(--ios-card);
+  border-radius: 20px;
+}
+.mode-hero-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
+.mode-hero-label { font-size: 10.5px; font-weight: 600; letter-spacing: 0.16em; color: var(--ios-secondary); text-transform: uppercase; margin-bottom: 4px; }
+.mode-hero-name { font-size: 26px; font-weight: 700; letter-spacing: -0.025em; color: var(--ios-label); }
+.mode-hero-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  background: rgba(52, 199, 89, 0.12);
+  color: var(--ios-green);
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.mode-hero-live .dot { width: 6px; height: 6px; background: var(--ios-green); border-radius: 50%; animation: breathe-live 2s infinite; }
+.mode-hero-desc { font-size: 13px; line-height: 1.5; color: var(--ios-secondary); margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--ios-separator); }
+.mode-hero-explain {
+  font-size: 12.5px;
+  color: var(--deep-slate);
+  line-height: 1.5;
+  display: flex;
+  gap: 10px;
+}
+.mode-hero-explain::before {
+  content: '✦';
+  color: var(--air-blue);
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+/* Mode list */
+.mode-list {
+  margin: 0 16px 16px;
+  background: var(--ios-card);
+  border-radius: 18px;
+  overflow: hidden;
+}
+.mode-item {
+  padding: 14px 16px;
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  gap: 14px;
+  align-items: center;
+  border-bottom: 1px solid var(--ios-separator);
+  cursor: pointer;
+  transition: background 0.2s var(--ease-ios);
+}
+.mode-item:last-child { border-bottom: none; }
+.mode-item:active { background: rgba(0,0,0,0.04); }
+
+.mode-item-icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+}
+.mi-blue { background: linear-gradient(135deg, #2E7BC0, #1f5a94); }
+.mi-amber { background: linear-gradient(135deg, #F28E28, #d87a1e); }
+.mi-green { background: linear-gradient(135deg, #34C759, #28a745); }
+.mi-slate { background: linear-gradient(135deg, #4a5e76, #2a3d52); }
+.mi-red { background: linear-gradient(135deg, #FF3B30, #d92a20); }
+
+.mode-item-body .name { font-size: 15px; font-weight: 600; color: var(--ios-label); letter-spacing: -0.012em; margin-bottom: 2px; }
+.mode-item-body .desc { font-size: 12px; color: var(--ios-secondary); line-height: 1.35; }
+.mode-item-badge {
+  padding: 3px 9px;
+  background: var(--air-blue-ghost);
+  color: var(--air-blue);
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.mode-item.selected { background: rgba(46, 123, 192, 0.05); }
+.mode-item.selected .mode-item-body .name { color: var(--air-blue); }
+.mode-item-check {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--air-blue);
+  color: white;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+}
+
+/* Override controls */
+.override-card {
+  margin: 0 16px 16px;
+  padding: 16px 18px;
+  background: var(--ios-card);
+  border-radius: 18px;
+}
+.override-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--ios-separator);
+}
+.override-row:last-child { border-bottom: none; }
+.override-row .label { font-size: 14px; color: var(--ios-label); font-weight: 500; }
+.override-row .sub { font-size: 11.5px; color: var(--ios-secondary); font-weight: 400; margin-top: 2px; }
+.ios-switch {
+  width: 44px; height: 26px;
+  border-radius: 999px;
+  background: #e5e5ea;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.25s var(--ease-ios);
+}
+.ios-switch.on { background: var(--air-blue); }
+.ios-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 22px; height: 22px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.25s var(--ease-spring);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+}
+.ios-switch.on::after { transform: translateX(18px); }
+
+/* ========== SCREEN 3: ENERGY ========== */
+.energy-hero {
+  margin: 8px 16px 16px;
+  padding: 20px;
+  background: linear-gradient(160deg, #F28E28 0%, #d87a1e 100%);
+  border-radius: 22px;
+  color: white;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 12px 28px -10px rgba(242, 142, 40, 0.45);
+}
+.energy-hero::before {
+  content: '';
+  position: absolute;
+  top: -30px; right: -40px;
+  width: 160px; height: 160px;
+  background: radial-gradient(circle, rgba(255,255,255,0.18) 0%, transparent 70%);
+  border-radius: 50%;
+}
+.energy-hero-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; position: relative; z-index: 2; }
+.energy-hero-label { font-size: 10.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.8; margin-bottom: 4px; }
+.energy-hero-title { font-size: 17px; font-weight: 700; }
+.sun-icon {
+  width: 28px; height: 28px;
+  background: rgba(255,255,255,0.25);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+  z-index: 2;
+}
+.energy-hero-val {
+  display: flex; align-items: baseline; gap: 6px;
+  position: relative; z-index: 2;
+  margin-bottom: 4px;
+}
+.energy-num { font-size: 48px; font-weight: 800; letter-spacing: -0.035em; line-height: 1; font-variant-numeric: tabular-nums; }
+.energy-u { font-size: 13px; font-weight: 500; opacity: 0.75; }
+.energy-hero-sub { font-size: 12.5px; opacity: 0.85; margin-bottom: 16px; position: relative; z-index: 2; }
+
+/* energy flow diagram */
+.energy-flow {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr;
+  gap: 6px;
+  align-items: center;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255,255,255,0.2);
+  position: relative;
+  z-index: 2;
+}
+.flow-node { text-align: center; }
+.flow-node .fv { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.flow-node .fl { font-size: 9.5px; opacity: 0.75; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2px; font-weight: 600; }
+.flow-arrow { font-size: 14px; opacity: 0.6; }
+
+/* battery card */
+.battery-card {
+  margin: 0 16px 16px;
+  padding: 18px 20px;
+  background: var(--ios-card);
+  border-radius: 18px;
+}
+.battery-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.battery-label { font-size: 14px; font-weight: 600; color: var(--ios-label); }
+.battery-pct { font-size: 22px; font-weight: 700; color: var(--ios-label); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.battery-pct .small { font-size: 13px; color: var(--ios-secondary); font-weight: 500; }
+.battery-bar {
+  height: 12px;
+  background: var(--ios-separator);
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  position: relative;
+}
+.battery-fill {
+  height: 100%;
+  width: 72%;
+  background: linear-gradient(90deg, var(--ios-green), #28a745);
+  border-radius: 6px;
+  position: relative;
+}
+.battery-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 40%, rgba(255,255,255,0.3), transparent 60%);
+  animation: shimmer 2.5s infinite;
+}
+@keyframes shimmer { 0%{transform: translateX(-100%);} 100%{transform: translateX(100%);} }
+.battery-meta { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ios-secondary); font-weight: 500; }
+
+/* simulation card */
+.sim-card {
+  margin: 0 16px 16px;
+  padding: 18px 18px 14px;
+  background: var(--ios-card);
+  border-radius: 18px;
+}
+.sim-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.sim-title { font-size: 16px; font-weight: 700; letter-spacing: -0.018em; }
+.sim-period {
+  font-size: 11px; font-weight: 600;
+  color: var(--air-blue);
+  padding: 4px 10px;
+  background: var(--air-blue-ghost);
+  border-radius: 6px;
+}
+
+.sim-row {
+  display: grid;
+  grid-template-columns: 1fr 60px 32px;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--ios-separator);
+}
+.sim-row:last-child { border-bottom: none; }
+.sim-name { font-size: 13px; color: var(--ios-label); font-weight: 500; }
+.sim-name.best { color: var(--air-blue); font-weight: 600; }
+.sim-viz {
+  height: 6px;
+  background: var(--ios-separator);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.sim-viz-fill { height: 100%; background: var(--slate-400); border-radius: 3px; }
+.sim-viz-fill.b { background: var(--air-blue); }
+.sim-val {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ios-label);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.sim-val.good { color: var(--ios-green); }
+
+.sim-savings {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--ios-separator);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.sim-sav-cell .lab { font-size: 10.5px; font-weight: 600; color: var(--ios-secondary); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+.sim-sav-cell .v { font-size: 22px; font-weight: 700; color: var(--ios-green); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1; }
+.sim-sav-cell .v .u { font-size: 12px; color: var(--ios-secondary); font-weight: 500; }
+
+/* ========== SCREEN 4: ALERTS / EMERGENCY ========== */
+.emergency-banner {
+  margin: 8px 16px 16px;
+  padding: 20px 18px;
+  background: linear-gradient(160deg, #FF3B30 0%, #c92520 100%);
+  border-radius: 22px;
+  color: white;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 12px 28px -10px rgba(255, 59, 48, 0.45);
+}
+.emergency-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 80% 0%, rgba(255,255,255,0.18), transparent 50%);
+}
+.emerg-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; position: relative; z-index: 2; }
+.emerg-tag { font-size: 10.5px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.85; }
+.emerg-pulse {
+  width: 32px; height: 32px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  animation: emerg-pulse 1.5s infinite;
+}
+@keyframes emerg-pulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(255,255,255,0.4); }
+  50% { box-shadow: 0 0 0 10px rgba(255,255,255,0); }
+}
+.emerg-title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 6px; position: relative; z-index: 2; line-height: 1.2; }
+.emerg-desc { font-size: 13px; opacity: 0.92; line-height: 1.5; margin-bottom: 14px; position: relative; z-index: 2; }
+.emerg-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; position: relative; z-index: 2; }
+.emerg-btn {
+  padding: 11px 14px;
+  background: white;
+  color: #c92520;
+  border: none;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: -0.01em;
+}
+.emerg-btn.secondary {
+  background: rgba(255,255,255,0.2);
+  color: white;
+  backdrop-filter: blur(10px);
+}
+
+/* alert list */
+.alert-list {
+  margin: 0 16px 16px;
+  background: var(--ios-card);
+  border-radius: 18px;
+  overflow: hidden;
+}
+.alert-item {
+  padding: 14px 16px;
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  gap: 12px;
+  align-items: flex-start;
+  border-bottom: 1px solid var(--ios-separator);
+  cursor: pointer;
+  transition: background 0.2s var(--ease-ios);
+}
+.alert-item:last-child { border-bottom: none; }
+.alert-item:active { background: rgba(0,0,0,0.04); }
+.alert-dot-icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+}
+.ad-warn { background: linear-gradient(135deg, #F28E28, #d87a1e); }
+.ad-info { background: linear-gradient(135deg, #2E7BC0, #1f5a94); }
+.ad-success { background: linear-gradient(135deg, #34C759, #28a745); }
+.ad-neutral { background: linear-gradient(135deg, #4a5e76, #2a3d52); }
+
+.alert-body .title { font-size: 14px; font-weight: 600; color: var(--ios-label); letter-spacing: -0.012em; margin-bottom: 3px; }
+.alert-body .msg { font-size: 12.5px; color: var(--ios-secondary); line-height: 1.4; }
+.alert-time { font-size: 11px; color: var(--ios-tertiary); font-weight: 500; white-space: nowrap; padding-top: 2px; }
+
+/* safe room card */
+.safe-room {
+  margin: 0 16px 16px;
+  padding: 18px 20px;
+  background: var(--ios-card);
+  border-radius: 18px;
+  position: relative;
+  overflow: hidden;
+}
+.safe-room::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(46,123,192,0.06), transparent 60%);
+}
+.safe-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; position: relative; z-index: 2; }
+.safe-label { font-size: 10.5px; font-weight: 700; letter-spacing: 0.16em; color: var(--air-blue); text-transform: uppercase; margin-bottom: 4px; }
+.safe-title { font-size: 18px; font-weight: 700; color: var(--ios-label); letter-spacing: -0.02em; }
+.safe-shield {
+  width: 36px; height: 36px;
+  background: var(--air-blue);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  color: white;
+}
+.safe-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  padding: 12px 0;
+  border-top: 1px solid var(--ios-separator);
+  border-bottom: 1px solid var(--ios-separator);
+  position: relative; z-index: 2;
+}
+.safe-stat { text-align: center; }
+.safe-stat .v { font-size: 17px; font-weight: 700; color: var(--air-blue); letter-spacing: -0.015em; line-height: 1; font-variant-numeric: tabular-nums; margin-bottom: 3px; }
+.safe-stat .v .u { font-size: 10px; color: var(--ios-secondary); font-weight: 500; margin-left: 2px; }
+.safe-stat .l { font-size: 9.5px; font-weight: 600; color: var(--ios-secondary); letter-spacing: 0.06em; text-transform: uppercase; }
+.safe-btn {
+  margin-top: 14px;
+  padding: 12px;
+  background: var(--air-blue);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  position: relative;
+  z-index: 2;
+}
+
+/* ========== TAB BAR ========== */
+.tab-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0; right: 0;
+  height: 82px;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-top: 0.5px solid rgba(0,0,0,0.15);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 6px 8px 20px;
+  z-index: 500;
+}
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  transition: all 0.25s var(--ease-ios);
+  color: #8e8e93;
+  border: none;
+  background: transparent;
+  padding: 4px;
+}
+.tab.active { color: var(--air-blue); }
+.tab svg { width: 26px; height: 26px; transition: transform 0.3s var(--ease-spring); }
+.tab.active svg { transform: scale(1.05); }
+.tab .tlabel { font-size: 10.5px; font-weight: 600; letter-spacing: -0.005em; }
+
+/* Home indicator */
+.home-indicator {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 140px;
+  height: 5px;
+  background: var(--ios-label);
+  border-radius: 3px;
+  z-index: 600;
+  opacity: 0.85;
+}
+
+/* ============ RIGHT PANEL: TECH NOTES ============ */
+.notes-panel {
+  max-width: 380px;
+  padding-top: 20px;
+}
+.notes-panel h5 {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--air-blue);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(15, 31, 46, 0.1);
+}
+
+.tech-item {
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(15, 31, 46, 0.06);
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 14px;
+  align-items: start;
+}
+.tech-item .tcode {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--solar-amber);
+  letter-spacing: 0.1em;
+  padding-top: 2px;
+}
+.tech-item .tbody h6 {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--deep-slate);
+  margin-bottom: 3px;
+  letter-spacing: -0.01em;
+}
+.tech-item .tbody p {
+  font-size: 12px;
+  color: var(--slate-500);
+  line-height: 1.5;
+}
+
+.integration-grid {
+  margin-top: 32px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.integ-card {
+  padding: 14px 12px;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(15, 31, 46, 0.08);
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+}
+.integ-card .iname { font-size: 12px; font-weight: 600; color: var(--deep-slate); margin-bottom: 3px; }
+.integ-card .iapi { font-size: 10px; color: var(--slate-500); font-family: 'Inter', monospace; letter-spacing: -0.005em; line-height: 1.4; }
+
+.mode-label-panel {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--slate-400);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin: 32px 0 14px;
+}
+
+/* Responsive */
+@media (max-width: 1400px) {
+  .stage { grid-template-columns: 1fr auto; gap: 50px; padding: 40px 40px; }
+  .notes-panel { display: none; }
+}
+@media (max-width: 960px) {
+  .stage { grid-template-columns: 1fr; padding: 40px 24px; gap: 40px; }
+  .meta-panel { max-width: 100%; justify-self: center; text-align: center; }
+  .brand-lockup { justify-content: center; }
+  .meta-eyebrow { justify-content: center; }
+  .meta-feats li { text-align: left; }
+}
+@media (max-width: 480px) {
+  .phone-frame { width: 340px; height: 710px; }
+}
+</style>
+</head>
+<body>
+
+<div class="stage">
+
+  <!-- ================== LEFT PANEL ================== -->
+  <aside class="meta-panel">
+    <div class="brand-lockup">
+      <div class="brand-mark">
+        <svg viewBox="0 0 48 48" fill="none">
+          <path d="M24 4 L40 10 V24 Q40 36 24 44 Q8 36 8 24 V10 Z" stroke="#0F1F2E" stroke-width="2" fill="none"/>
+          <path d="M13 25 Q18 20 23 25 T33 25" stroke="#2E7BC0" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          <circle cx="34" cy="14" r="3" fill="#F28E28"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">AirBalance</div>
+        <div class="brand-sub">Clean Air · Smart Comfort</div>
+      </div>
+    </div>
+
+    <div class="meta-eyebrow">iOS · Interactive Prototype</div>
+    <h1 class="meta-title">
+      A home<br>
+      <span class="light">in your</span><br>
+      <span class="accent">pocket.</span>
+    </h1>
+    <p class="meta-lead">
+      Four glassy surfaces — Home, Modes, Energy, Alerts. One intelligent layer running the entire house.
+      Tap the tabs on the phone or the features below to explore.
+    </p>
+
+    <ul class="meta-feats">
+      <li class="active" data-screen="home">
+        <div class="micon">
+          <svg viewBox="0 0 20 20" fill="none" width="18"><path d="M3 9 L10 3 L17 9 V17 H3 Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none"/></svg>
+        </div>
+        <div>
+          <div class="mtitle">Home Dashboard</div>
+          <div class="mdesc">Live PM2.5, CO₂, comfort vitals, and today's AI recommendation.</div>
+        </div>
+      </li>
+      <li data-screen="modes">
+        <div class="micon">
+          <svg viewBox="0 0 20 20" fill="none" width="18"><rect x="3" y="4" width="14" height="3" rx="1" stroke="currentColor" stroke-width="1.6" fill="none"/><rect x="3" y="9" width="14" height="3" rx="1" stroke="currentColor" stroke-width="1.6" fill="none"/><rect x="3" y="14" width="14" height="3" rx="1" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>
+        </div>
+        <div>
+          <div class="mtitle">Mode Control</div>
+          <div class="mdesc">Switch between 10 operating modes. Manual override with auto-return.</div>
+        </div>
+      </li>
+      <li data-screen="energy">
+        <div class="micon">
+          <svg viewBox="0 0 20 20" fill="none" width="18"><path d="M10 2 L4 12 H10 L8 18 L16 8 H10 L12 2 Z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <div class="mtitle">Energy &amp; Simulation</div>
+          <div class="mdesc">Solar, battery, grid — with what-if scenarios and monthly savings.</div>
+        </div>
+      </li>
+      <li data-screen="alerts">
+        <div class="micon">
+          <svg viewBox="0 0 20 20" fill="none" width="18"><path d="M10 2 L17 16 H3 Z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/><line x1="10" y1="8" x2="10" y2="12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="14" r="0.8" fill="currentColor"/></svg>
+        </div>
+        <div>
+          <div class="mtitle">Alerts &amp; Safe Room</div>
+          <div class="mdesc">PM emergencies, system faults, and one-tap Safe Room activation.</div>
+        </div>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- ================== PHONE ================== -->
+  <div class="phone-column">
+    <div class="phone-frame">
+      <div class="phone-screen">
+        <div class="dyn-island"></div>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+          <span>9:41</span>
+          <div class="status-icons">
+            <!-- Signal -->
+            <svg viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="0.5"/><rect x="4.5" y="5" width="3" height="6" rx="0.5"/><rect x="9" y="2.5" width="3" height="8.5" rx="0.5"/><rect x="13.5" y="0" width="3" height="11" rx="0.5"/></svg>
+            <!-- WiFi -->
+            <svg viewBox="0 0 16 12" fill="currentColor"><path d="M8 11 L6 9 Q8 7.5 10 9 L8 11 Z"/><path d="M8 7.5 L4 5.5 Q8 3 12 5.5 L8 7.5 Z" opacity="0.9"/><path d="M8 4 L2 2 Q8 -1 14 2 L8 4 Z" opacity="0.8"/></svg>
+            <!-- Battery -->
+            <svg viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3" stroke="currentColor" stroke-width="1" opacity="0.4"/><rect x="22.5" y="4" width="1.5" height="4" rx="0.5" fill="currentColor" opacity="0.4"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="currentColor"/></svg>
+          </div>
+        </div>
+
+        <div class="screens-wrap">
+
+          <!-- ================== SCREEN 1: HOME ================== -->
+          <div class="screen active" data-screen="home">
+            <div class="nav-title-large">
+              <div class="greet">Good morning,</div>
+              <h1>Joey's Home</h1>
+              <div class="date">Wednesday · April 22 · Bangkok</div>
+            </div>
+
+            <!-- Air Quality Hero -->
+            <div class="aq-hero">
+              <div class="aq-hero-top">
+                <div>
+                  <div class="aq-label">Indoor Air Quality</div>
+                  <div class="aq-status">Excellent</div>
+                </div>
+                <div class="aq-badge"><span class="dot"></span>LIVE</div>
+              </div>
+              <div class="aq-value-row">
+                <span class="aq-value">12</span>
+                <span class="aq-unit">µg/m³ PM2.5</span>
+              </div>
+              <div class="aq-sub">Outdoor: 48 µg/m³ · You're breathing 75% cleaner air</div>
+              <div class="aq-meter-bar">
+                <div class="aq-meter-fill"></div>
+              </div>
+              <div class="aq-meter-labels">
+                <span>0</span><span style="color: #34C759;">Good</span><span>Moderate</span><span>Unhealthy</span><span>150+</span>
+              </div>
+            </div>
+
+            <!-- Vitals Grid -->
+            <div class="vital-grid">
+              <div class="vital">
+                <div class="vital-head">
+                  <div class="vital-icon">
+                    <svg viewBox="0 0 20 20" fill="none" width="16"><path d="M10 3 C12 6 14 8 14 11 C14 13 12 15 10 15 C8 15 6 13 6 11 C6 8 8 6 10 3 Z" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+                  </div>
+                  <span class="vital-trend down">↓ 12%</span>
+                </div>
+                <div class="vital-label">CO₂ Level</div>
+                <div class="vital-value">642<span class="u">ppm</span></div>
+                <div class="vital-bar"><div class="vital-bar-fill" style="width: 32%"></div></div>
+              </div>
+
+              <div class="vital warm">
+                <div class="vital-head">
+                  <div class="vital-icon">
+                    <svg viewBox="0 0 20 20" fill="none" width="16"><circle cx="10" cy="10" r="3" fill="currentColor"/><line x1="10" y1="2" x2="10" y2="4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="10" y1="16" x2="10" y2="18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="2" y1="10" x2="4" y2="10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="16" y1="10" x2="18" y2="10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  </div>
+                  <span class="vital-trend">Optimal</span>
+                </div>
+                <div class="vital-label">Temperature</div>
+                <div class="vital-value">24.8<span class="u">°C</span></div>
+                <div class="vital-bar"><div class="vital-bar-fill" style="width: 55%"></div></div>
+              </div>
+
+              <div class="vital">
+                <div class="vital-head">
+                  <div class="vital-icon">
+                    <svg viewBox="0 0 20 20" fill="none" width="16"><path d="M10 3 Q5 10 5 14 Q5 17 10 17 Q15 17 15 14 Q15 10 10 3 Z" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+                  </div>
+                  <span class="vital-trend">Ideal</span>
+                </div>
+                <div class="vital-label">Humidity</div>
+                <div class="vital-value">52<span class="u">%</span></div>
+                <div class="vital-bar"><div class="vital-bar-fill" style="width: 52%"></div></div>
+              </div>
+
+              <div class="vital warm">
+                <div class="vital-head">
+                  <div class="vital-icon">
+                    <svg viewBox="0 0 20 20" fill="none" width="16"><path d="M10 2 L4 12 H10 L8 18 L16 8 H10 L12 2 Z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg>
+                  </div>
+                  <span class="vital-trend">+3.2 kW</span>
+                </div>
+                <div class="vital-label">Solar Now</div>
+                <div class="vital-value">3.2<span class="u">kW</span></div>
+                <div class="vital-bar"><div class="vital-bar-fill" style="width: 78%"></div></div>
+              </div>
+            </div>
+
+            <!-- Current Mode -->
+            <div class="section-hdr">
+              <h2>Active Mode</h2>
+              <a href="#">Change</a>
+            </div>
+            <div class="mode-card">
+              <div class="mode-top">
+                <div class="mode-name-wrap">
+                  <div class="mode-label">Auto · Smart</div>
+                  <div class="mode-name">Cool Comfort</div>
+                  <div class="mode-desc">System is using solar to pre-cool while outdoor PM is low</div>
+                </div>
+                <div class="mode-toggle"></div>
+              </div>
+              <div class="mode-active-devices">
+                <div class="mode-dev-chip"><span class="pulse-dot"></span>AC · 22°C</div>
+                <div class="mode-dev-chip"><span class="pulse-dot"></span>Fan · Med</div>
+                <div class="mode-dev-chip"><span class="pulse-dot"></span>Intake</div>
+              </div>
+            </div>
+
+            <!-- Recommendation -->
+            <div class="recommend">
+              <div class="recommend-icon">✦</div>
+              <div class="recommend-text">
+                <strong>Open bedroom windows after 9 PM</strong>
+                Night Flush could save ~0.8 kWh tonight.
+              </div>
+              <button class="recommend-btn">Try</button>
+            </div>
+          </div>
+
+          <!-- ================== SCREEN 2: MODES ================== -->
+          <div class="screen" data-screen="modes">
+            <div class="nav-title-large">
+              <div class="greet">Operating</div>
+              <h1>Modes</h1>
+              <div class="date">10 modes · Priority-based</div>
+            </div>
+
+            <!-- Current mode hero -->
+            <div class="mode-hero">
+              <div class="mode-hero-head">
+                <div>
+                  <div class="mode-hero-label">Currently Active</div>
+                  <div class="mode-hero-name">Cool Comfort</div>
+                </div>
+                <div class="mode-hero-live"><span class="dot"></span>LIVE</div>
+              </div>
+              <div class="mode-hero-desc">
+                Comfort wins. AC and dehumidifier holding target of 24°C and 52% RH using solar power.
+              </div>
+              <div class="mode-hero-explain">
+                Switched from Auto Smart · 22 min ago because indoor temp exceeded 26°C and solar was above 2 kW.
+              </div>
+            </div>
+
+            <!-- Mode list -->
+            <div class="section-hdr">
+              <h2>Switch Mode</h2>
+              <a href="#">Schedule</a>
+            </div>
+            <div class="mode-list">
+              <div class="mode-item selected">
+                <div class="mode-item-icon mi-blue">✦</div>
+                <div class="mode-item-body">
+                  <div class="name">Auto Smart</div>
+                  <div class="desc">System decides — recommended</div>
+                </div>
+                <div class="mode-item-check">✓</div>
+              </div>
+              <div class="mode-item">
+                <div class="mode-item-icon mi-blue">C</div>
+                <div class="mode-item-body">
+                  <div class="name">Clean Air Priority</div>
+                  <div class="desc">Seal envelope · max purification</div>
+                </div>
+                <div class="mode-item-badge">HEALTH</div>
+              </div>
+              <div class="mode-item">
+                <div class="mode-item-icon mi-amber">E</div>
+                <div class="mode-item-body">
+                  <div class="name">Energy Saver</div>
+                  <div class="desc">Solar-first · shed non-critical</div>
+                </div>
+                <div class="mode-item-badge">ENERGY</div>
+              </div>
+              <div class="mode-item">
+                <div class="mode-item-icon mi-blue">N</div>
+                <div class="mode-item-body">
+                  <div class="name">Night Flush</div>
+                  <div class="desc">Passive heat purge · 10pm–5am</div>
+                </div>
+                <div class="mode-item-badge">ENERGY</div>
+              </div>
+              <div class="mode-item">
+                <div class="mode-item-icon mi-slate">S</div>
+                <div class="mode-item-body">
+                  <div class="name">Sleep</div>
+                  <div class="desc">Quiet · bedroom only · low-noise</div>
+                </div>
+                <div class="mode-item-badge">COMFORT</div>
+              </div>
+              <div class="mode-item">
+                <div class="mode-item-icon mi-slate">A</div>
+                <div class="mode-item-body">
+                  <div class="name">Away</div>
+                  <div class="desc">Relaxed target · PM guard only</div>
+                </div>
+                <div class="mode-item-badge">ENERGY</div>
+              </div>
+              <div class="mode-item">
+                <div class="mode-item-icon mi-red">!</div>
+                <div class="mode-item-body">
+                  <div class="name">PM Emergency</div>
+                  <div class="desc">Auto-trigger above 150 µg/m³</div>
+                </div>
+                <div class="mode-item-badge" style="background: rgba(255,59,48,0.1); color: #FF3B30;">SAFETY</div>
+              </div>
+            </div>
+
+            <!-- Manual override -->
+            <div class="section-hdr">
+              <h2>Manual Override</h2>
+            </div>
+            <div class="override-card">
+              <div class="override-row">
+                <div>
+                  <div class="label">Auto-return after override</div>
+                  <div class="sub">Resume automation in 30 min</div>
+                </div>
+                <div class="ios-switch on"></div>
+              </div>
+              <div class="override-row">
+                <div>
+                  <div class="label">Safety rules always on</div>
+                  <div class="sub">PM emergency can override manual</div>
+                </div>
+                <div class="ios-switch on"></div>
+              </div>
+              <div class="override-row">
+                <div>
+                  <div class="label">Explain each decision</div>
+                  <div class="sub">Show reason for mode changes</div>
+                </div>
+                <div class="ios-switch on"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ================== SCREEN 3: ENERGY ================== -->
+          <div class="screen" data-screen="energy">
+            <div class="nav-title-large">
+              <div class="greet">Today's</div>
+              <h1>Energy</h1>
+              <div class="date">Solar · Battery · Grid · Simulation</div>
+            </div>
+
+            <!-- Solar hero -->
+            <div class="energy-hero">
+              <div class="energy-hero-top">
+                <div>
+                  <div class="energy-hero-label">Solar Generating</div>
+                  <div class="energy-hero-title">Peak Output</div>
+                </div>
+                <div class="sun-icon">
+                  <svg viewBox="0 0 20 20" fill="white" width="14"><circle cx="10" cy="10" r="4"/><g stroke="white" stroke-width="1.5" stroke-linecap="round"><line x1="10" y1="1" x2="10" y2="3"/><line x1="10" y1="17" x2="10" y2="19"/><line x1="1" y1="10" x2="3" y2="10"/><line x1="17" y1="10" x2="19" y2="10"/><line x1="4" y1="4" x2="5.5" y2="5.5"/><line x1="14.5" y1="14.5" x2="16" y2="16"/><line x1="4" y1="16" x2="5.5" y2="14.5"/><line x1="14.5" y1="5.5" x2="16" y2="4"/></g></svg>
+                </div>
+              </div>
+              <div class="energy-hero-val">
+                <span class="energy-num">3.2</span>
+                <span class="energy-u">kW right now</span>
+              </div>
+              <div class="energy-hero-sub">Generated 18.4 kWh today · 74% self-consumed</div>
+              <div class="energy-flow">
+                <div class="flow-node">
+                  <div class="fv">2.1</div>
+                  <div class="fl">House</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-node">
+                  <div class="fv">0.8</div>
+                  <div class="fl">Battery</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-node">
+                  <div class="fv">0.3</div>
+                  <div class="fl">Grid</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Battery -->
+            <div class="section-hdr">
+              <h2>Battery Storage</h2>
+              <a href="#">Details</a>
+            </div>
+            <div class="battery-card">
+              <div class="battery-top">
+                <div class="battery-label">Home Battery</div>
+                <div class="battery-pct">72<span class="small">%</span></div>
+              </div>
+              <div class="battery-bar">
+                <div class="battery-fill"></div>
+              </div>
+              <div class="battery-meta">
+                <span>Charging · +0.8 kW</span>
+                <span>Full in 2h 40m</span>
+              </div>
+            </div>
+
+            <!-- Simulation -->
+            <div class="section-hdr">
+              <h2>What-If Simulation</h2>
+              <a href="#">Run</a>
+            </div>
+            <div class="sim-card">
+              <div class="sim-head">
+                <div class="sim-title">Monthly Scenarios</div>
+                <div class="sim-period">Apr 2026</div>
+              </div>
+              <div class="sim-row">
+                <div class="sim-name">Baseline (AC heavy)</div>
+                <div class="sim-viz"><div class="sim-viz-fill" style="width: 100%;"></div></div>
+                <div class="sim-val">฿3,840</div>
+              </div>
+              <div class="sim-row">
+                <div class="sim-name">Purifier only</div>
+                <div class="sim-viz"><div class="sim-viz-fill" style="width: 88%;"></div></div>
+                <div class="sim-val">฿3,380</div>
+              </div>
+              <div class="sim-row">
+                <div class="sim-name">Hybrid</div>
+                <div class="sim-viz"><div class="sim-viz-fill" style="width: 74%;"></div></div>
+                <div class="sim-val">฿2,840</div>
+              </div>
+              <div class="sim-row">
+                <div class="sim-name best">Hybrid + Solar ✦</div>
+                <div class="sim-viz"><div class="sim-viz-fill b" style="width: 58%;"></div></div>
+                <div class="sim-val good">฿2,230</div>
+              </div>
+              <div class="sim-row">
+                <div class="sim-name">+ Passive exhaust</div>
+                <div class="sim-viz"><div class="sim-viz-fill b" style="width: 52%;"></div></div>
+                <div class="sim-val good">฿1,990</div>
+              </div>
+
+              <div class="sim-savings">
+                <div class="sim-sav-cell">
+                  <div class="lab">Saved this month</div>
+                  <div class="v">฿1,610<span class="u"></span></div>
+                </div>
+                <div class="sim-sav-cell">
+                  <div class="lab">kWh avoided</div>
+                  <div class="v">142<span class="u">kWh</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ================== SCREEN 4: ALERTS ================== -->
+          <div class="screen" data-screen="alerts">
+            <div class="nav-title-large">
+              <div class="greet">Protection &amp;</div>
+              <h1>Alerts</h1>
+              <div class="date">3 active · Safe Room ready</div>
+            </div>
+
+            <!-- Emergency banner -->
+            <div class="emergency-banner">
+              <div class="emerg-top">
+                <span class="emerg-tag">Air Quality Watch</span>
+                <div class="emerg-pulse">
+                  <svg viewBox="0 0 20 20" fill="white" width="14"><path d="M10 2 L17 16 H3 Z" stroke="white" stroke-width="1.6" fill="none" stroke-linejoin="round"/><line x1="10" y1="8" x2="10" y2="12" stroke="white" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="14" r="0.8" fill="white"/></svg>
+                </div>
+              </div>
+              <div class="emerg-title">Outdoor PM2.5 rising rapidly</div>
+              <div class="emerg-desc">
+                Haze expected within 2 hours. AirBalance will auto-seal intake and activate Safe Room at 100 µg/m³.
+              </div>
+              <div class="emerg-actions">
+                <button class="emerg-btn">Seal Now</button>
+                <button class="emerg-btn secondary">Dismiss</button>
+              </div>
+            </div>
+
+            <!-- Safe Room -->
+            <div class="section-hdr">
+              <h2>Safe Room</h2>
+              <a href="#">Configure</a>
+            </div>
+            <div class="safe-room">
+              <div class="safe-top">
+                <div>
+                  <div class="safe-label">Protected Zone</div>
+                  <div class="safe-title">Master Bedroom</div>
+                </div>
+                <div class="safe-shield">
+                  <svg viewBox="0 0 20 20" fill="none" width="18"><path d="M10 2 L16 5 V11 Q16 15 10 18 Q4 15 4 11 V5 Z" stroke="white" stroke-width="1.8" fill="none"/><path d="M7 10 L9 12 L13 8" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+              </div>
+              <div class="safe-stats">
+                <div class="safe-stat">
+                  <div class="v">8<span class="u">µg/m³</span></div>
+                  <div class="l">PM2.5</div>
+                </div>
+                <div class="safe-stat">
+                  <div class="v">580<span class="u">ppm</span></div>
+                  <div class="l">CO₂</div>
+                </div>
+                <div class="safe-stat">
+                  <div class="v">Ready</div>
+                  <div class="l">Status</div>
+                </div>
+              </div>
+              <button class="safe-btn">
+                <svg viewBox="0 0 18 18" fill="none" width="14"><path d="M9 2 L14 4.5 V10 Q14 13.5 9 16 Q4 13.5 4 10 V4.5 Z" stroke="white" stroke-width="1.6" fill="none"/></svg>
+                Activate Safe Room
+              </button>
+            </div>
+
+            <!-- Alert list -->
+            <div class="section-hdr">
+              <h2>Recent Alerts</h2>
+              <a href="#">See All</a>
+            </div>
+            <div class="alert-list">
+              <div class="alert-item">
+                <div class="alert-dot-icon ad-warn">!</div>
+                <div class="alert-body">
+                  <div class="title">HEPA filter at 82%</div>
+                  <div class="msg">Replace within 3 weeks for best performance</div>
+                </div>
+                <div class="alert-time">2h</div>
+              </div>
+              <div class="alert-item">
+                <div class="alert-dot-icon ad-info">↑</div>
+                <div class="alert-body">
+                  <div class="title">CO₂ spike in living room</div>
+                  <div class="msg">Peaked at 1,120 ppm · ventilation activated</div>
+                </div>
+                <div class="alert-time">5h</div>
+              </div>
+              <div class="alert-item">
+                <div class="alert-dot-icon ad-success">✓</div>
+                <div class="alert-body">
+                  <div class="title">Night Flush completed</div>
+                  <div class="msg">Saved 1.2 kWh · indoor temp lowered 3.4°C</div>
+                </div>
+                <div class="alert-time">8h</div>
+              </div>
+              <div class="alert-item">
+                <div class="alert-dot-icon ad-neutral">W</div>
+                <div class="alert-body">
+                  <div class="title">Kitchen window left open</div>
+                  <div class="msg">Positive pressure lost · auto-closed intake</div>
+                </div>
+                <div class="alert-time">1d</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Tab Bar -->
+        <div class="tab-bar">
+          <button class="tab active" data-screen="home">
+            <svg viewBox="0 0 28 28" fill="currentColor"><path d="M4 12 L14 4 L24 12 V23 Q24 24 23 24 H17 V17 H11 V24 H5 Q4 24 4 23 Z"/></svg>
+            <span class="tlabel">Home</span>
+          </button>
+          <button class="tab" data-screen="modes">
+            <svg viewBox="0 0 28 28" fill="currentColor"><rect x="4" y="5" width="20" height="3.5" rx="1.5"/><rect x="4" y="12.25" width="20" height="3.5" rx="1.5"/><rect x="4" y="19.5" width="20" height="3.5" rx="1.5"/></svg>
+            <span class="tlabel">Modes</span>
+          </button>
+          <button class="tab" data-screen="energy">
+            <svg viewBox="0 0 28 28" fill="currentColor"><path d="M14 3 L6 16 H13 L10 25 L22 11 H15 L18 3 Z"/></svg>
+            <span class="tlabel">Energy</span>
+          </button>
+          <button class="tab" data-screen="alerts">
+            <svg viewBox="0 0 28 28" fill="currentColor"><path d="M14 3 C18 3 21 6 21 11 V15 L23 18 V20 H5 V18 L7 15 V11 C7 6 10 3 14 3 Z"/><circle cx="14" cy="24" r="2"/></svg>
+            <span class="tlabel">Alerts</span>
+          </button>
+        </div>
+
+        <div class="home-indicator"></div>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 10px; align-items: center; font-size: 11.5px; font-weight: 500; color: var(--slate-400); letter-spacing: 0.08em; text-transform: uppercase;">
+      <span style="width: 8px; height: 8px; background: var(--air-blue); border-radius: 50%;"></span>
+      Tap any tab or feature card to navigate
+    </div>
+  </div>
+
+  <!-- ================== RIGHT PANEL ================== -->
+  <aside class="notes-panel">
+    <h5>Integration Spec · iOS</h5>
+    <div>
+      <div class="tech-item">
+        <div class="tcode">I / 01</div>
+        <div class="tbody">
+          <h6>Push Notifications</h6>
+          <p>APNs for PM spikes, filter replacement reminders, CO₂ warnings, and Safe Room triggers.</p>
+        </div>
+      </div>
+      <div class="tech-item">
+        <div class="tcode">I / 02</div>
+        <div class="tbody">
+          <h6>HomeKit Bridge</h6>
+          <p>Expose AirBalance as a native HomeKit accessory. Control from Control Center and Siri.</p>
+        </div>
+      </div>
+      <div class="tech-item">
+        <div class="tcode">I / 03</div>
+        <div class="tbody">
+          <h6>Live Activities</h6>
+          <p>Dynamic Island shows active mode + AQI delta. Lock Screen widget for current PM2.5.</p>
+        </div>
+      </div>
+      <div class="tech-item">
+        <div class="tcode">I / 04</div>
+        <div class="tbody">
+          <h6>Widgets · iOS 18</h6>
+          <p>Small (AQI score), Medium (vitals grid), Large (full dashboard + mode).</p>
+        </div>
+      </div>
+      <div class="tech-item">
+        <div class="tcode">I / 05</div>
+        <div class="tbody">
+          <h6>Shortcuts &amp; Focus</h6>
+          <p>"Hey Siri, activate Safe Room" · auto-switch to Sleep mode when Focus = Sleep.</p>
+        </div>
+      </div>
+      <div class="tech-item">
+        <div class="tcode">I / 06</div>
+        <div class="tbody">
+          <h6>HealthKit</h6>
+          <p>Optional: log indoor PM2.5 exposure and sleep-room CO₂ into Health Records.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="mode-label-panel">Third-Party Integrations</div>
+    <div class="integration-grid">
+      <div class="integ-card">
+        <div class="iname">Solar Inverter</div>
+        <div class="iapi">Huawei · SolarEdge · Growatt</div>
+      </div>
+      <div class="integ-card">
+        <div class="iname">Battery</div>
+        <div class="iapi">Tesla · BYD · Pylontech</div>
+      </div>
+      <div class="integ-card">
+        <div class="iname">Smart AC</div>
+        <div class="iapi">Daikin · Mitsubishi · LG</div>
+      </div>
+      <div class="integ-card">
+        <div class="iname">Air Quality</div>
+        <div class="iapi">AirVisual · IQAir · BlueAir</div>
+      </div>
+      <div class="integ-card">
+        <div class="iname">Weather</div>
+        <div class="iapi">OpenWeather · TMD · WAQI</div>
+      </div>
+      <div class="integ-card">
+        <div class="iname">Smart Home</div>
+        <div class="iapi">HomeKit · Matter · Zigbee</div>
+      </div>
+    </div>
+
+    <div class="mode-label-panel">Security</div>
+    <p style="font-size: 12px; color: var(--slate-500); line-height: 1.6;">
+      E2E encrypted device pairing · Face ID / Touch ID for override · Zero-knowledge architecture for cloud sync · Local control fallback when offline.
+    </p>
+  </aside>
+
+</div>
+
+<script>
+  // Tab switching
+  const tabs = document.querySelectorAll('.tab');
+  const screens = document.querySelectorAll('.screen');
+  const featureItems = document.querySelectorAll('.meta-feats li');
+
+  function switchScreen(screenName) {
+    tabs.forEach(t => t.classList.toggle('active', t.dataset.screen === screenName));
+    screens.forEach(s => s.classList.toggle('active', s.dataset.screen === screenName));
+    featureItems.forEach(f => f.classList.toggle('active', f.dataset.screen === screenName));
+
+    // Reset scroll on the active screen
+    const activeScreen = document.querySelector(`.screen[data-screen="${screenName}"]`);
+    if (activeScreen) activeScreen.scrollTop = 0;
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      switchScreen(tab.dataset.screen);
+    });
+  });
+
+  featureItems.forEach(item => {
+    item.addEventListener('click', () => {
+      switchScreen(item.dataset.screen);
+    });
+  });
+
+  // Interactive toggles
+  document.querySelectorAll('.ios-switch').forEach(sw => {
+    sw.addEventListener('click', () => sw.classList.toggle('on'));
+  });
+
+  // Mode selection
+  document.querySelectorAll('.mode-item').forEach(item => {
+    item.addEventListener('click', () => {
+      if (item.closest('.mode-list')) {
+        document.querySelectorAll('.mode-list .mode-item').forEach(m => {
+          m.classList.remove('selected');
+          const check = m.querySelector('.mode-item-check');
+          if (check) check.remove();
+        });
+        item.classList.add('selected');
+        if (!item.querySelector('.mode-item-check')) {
+          const badge = item.querySelector('.mode-item-badge');
+          const check = document.createElement('div');
+          check.className = 'mode-item-check';
+          check.textContent = '✓';
+          if (badge) badge.replaceWith(check);
+          else item.appendChild(check);
+        }
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
